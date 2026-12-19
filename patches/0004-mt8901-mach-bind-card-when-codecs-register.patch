@@ -1,0 +1,19 @@
+--- a/sound/soc/mediatek/mt8901/mt8901-acp-sdw-legacy-mach.c
++++ b/sound/soc/mediatek/mt8901/mt8901-acp-sdw-legacy-mach.c
+@@ -633,8 +633,14 @@
+ 		}
+ 	}
+ 
+-	/* Register the card */
+-	ret = devm_snd_soc_register_card(card->dev, card);
++	/*
++	 * Register the card. The codecs register their components from work
++	 * items once they have enumerated, which does not trigger a deferred
++	 * probe retry: failing with -EPROBE_DEFER here can leave the card
++	 * waiting for the deferred probe timeout. A deferrable card is bound as
++	 * soon as the last missing component registers instead.
++	 */
++	ret = devm_snd_soc_register_deferrable_card(card->dev, card);
+ 	if (ret) {
+ 		dev_err_probe(card->dev, ret,
+ 			      "snd_soc_register_card failed %d\n", ret);

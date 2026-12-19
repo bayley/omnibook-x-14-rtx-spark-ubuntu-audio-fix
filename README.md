@@ -13,7 +13,8 @@ Gets the internal speakers, headphone jack and microphones detected on the
 | Part | Status |
 |---|---|
 | Sound card, speakers, headphones and mic appear | Works on the test laptop. Speakers confirmed by ear. Headphones and mics are detected but not yet reported as tested |
-| Amp sometimes lost at boot (timing bug) | Fix installed. Two good boots so far, so more testing is needed |
+| Amp sometimes lost at boot (timing bug) | Fix installed. Five good boots in a row so far, so more testing is needed |
+| Sound sometimes 25 s late after boot (second timing bug) | Fix installed. One boot so far, ready at 10.4 s. More testing is needed |
 | Real speaker tuning from HP's driver | Works on the test laptop. Both amps load the tuning and apply the factory calibration |
 
 Without the tuning, the amps run in a protective mode: quiet, and a mono mix.
@@ -42,7 +43,8 @@ You need the RTX Spark PPA packages (kernel and `alsa-ucm-conf`), kernel headers
 sudo ./install.sh
 ```
 
-Reboot. The speakers should now appear in Settings > Sound.
+Reboot. The speakers should now appear in Settings > Sound. With the tuning installed,
+"Dummy Output" may show for the first 10-15 seconds after boot while the amps load it.
 
 ### Optional: speaker tuning
 

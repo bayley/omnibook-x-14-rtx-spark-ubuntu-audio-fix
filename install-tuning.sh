@@ -30,9 +30,8 @@ echo "ACPI amp ID: $uid, speaker-ID pins: $spk"
 [ "$spk" = nospk ] || { echo "This laptop distinguishes speaker variants; stopping rather than guessing."; exit 1; }
 case $uid in
   none) id=103c8f22
-        install -D -m644 "$HERE/files/mt8901-acp-sdw-legacy-mach.ko" "$R/lib/modules/$KV/updates/mt8901-acp-sdw-legacy-mach.ko"
-        depmod ${R:+-b "$R"} "$KV"
-        case $(modinfo ${R:+-b "$R"} -k "$KV" -n mt8901-acp-sdw-legacy-mach) in */updates/*) ;; *) echo "ERROR: stock card driver would still load"; exit 1;; esac;;
+        # our card driver supplies this ID
+        case $(modinfo ${R:+-b "$R"} -k "$KV" -n mt8901-acp-sdw-legacy-mach) in */updates/*) ;; *) echo "Run install.sh first."; exit 1;; esac;;
   *8f22*) [[ $uid =~ ^[a-z0-9-]+$ ]] || { echo "Unexpected ID; stopping."; exit 1; }; id=$uid;;
   *) echo "ID does not match board 8F22; stopping."; exit 1;;
 esac
@@ -52,5 +51,5 @@ rm -f "$F"/cs35l56-b0-dsp1-misc-*8f22*{.wmfw,-l0u0.bin,-l0u1.bin}   # older name
 install -m644 "$HERE/files/tuning/b0_dflt_35l56_3.13.5.wmfw"  "$F/$B.wmfw"
 install -m644 "$HERE/files/tuning/b0_dflt_8f22_rw_l0u0.bin"   "$F/$B-l0u0.bin"
 install -m644 "$HERE/files/tuning/b0_dflt_8f22_lw_l0u1.bin"   "$F/$B-l0u1.bin"
-if [ -z "$R" ] && lsinitramfs "/boot/initrd.img-$KV" | grep -Ec 'mt8901-acp-sdw-legacy-mach|snd-soc-cs35l56' >/dev/null; then update-initramfs -u -k "$KV"; fi
+if [ -z "$R" ] && lsinitramfs "/boot/initrd.img-$KV" | grep -c snd-soc-cs35l56 >/dev/null; then update-initramfs -u -k "$KV"; fi
 echo "Tuning installed as $B. Shut down fully, then start up again at low volume."

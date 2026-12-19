@@ -47,10 +47,13 @@ re-poll is dropped and it stays detached.
 | 3 | 0001 | ~5.03 s | 5.00-5.05 s | **amp lost** |
 | 4 | 0001 + 0002 | ~5.10 s | 5.06-5.08 s | works |
 | 5 | 0001 + 0002 | ~5.07 s | 4.81-4.84 s | works, with tuning |
+| 6 | 0001 + 0002 | ~5.19 s | 7.58-7.60 s | works, but late (problem 4) |
+| 7 | 0001 + 0002 | ~6.95 s | up to 7.68 s | works |
+| 8 | 0001 + 0002 | ~5.27 s | 5.18-5.24 s | works |
 
 `patches/0002` returns early if a device is already attached, and re-queues the status
 work on the other path that could drop it. The cause is inferred from the code and
-these timings. It has not been reproduced on demand, and two good boots are not proof.
+these timings. It has not been reproduced on demand, and five good boots are not proof.
 
 This is a bug in the stock driver, so other MT8901 laptops with these amps may hit it.
 
@@ -93,13 +96,37 @@ log firmware v3.13.5, their own `.bin` file and `Calibration applied`:
 The IDs match the channel versions embedded in HP's files (`103135.24100A.5A0618` for R,
 `103135.24110A.5A0618` for L).
 
+## Problem 4: the sound card can appear about 12 s late
+
+Symptom: "Dummy Output" for up to 25 s after boot, then sound works by itself.
+
+The card driver calls `devm_snd_soc_register_card()`. If the amps have not registered yet,
+it fails with `-EPROBE_DEFER`. The kernel retries deferred drivers when another driver
+binds, but the amps register their audio components from a work item, which does not
+count. If nothing else happens to bind, the card waits for the deferred probe timeout,
+about 20 s after boot.
+
+| Boot | Card driver | Amps ready | Card setup resumes | Card ready |
+|---|---|---|---|---|
+| 5 | stock call | 4.84 s | 4.95 s | 9.99 s |
+| 6 | stock call | 7.60 s | **19.94 s** | 25.00 s |
+| 7 | stock call | 7.68 s | 7.82 s | 13.13 s |
+| 8 | 0004 | 5.24 s | 5.30 s | 10.40 s |
+
+`patches/0004` uses `devm_snd_soc_register_deferrable_card()`, which binds the card as
+soon as the last missing component registers. Boots 5 and 7 show that the stock call is
+often quick by luck, so one good boot with the patch is not proof.
+
+The remaining 5 s or so is the amps loading firmware and tuning.
+
 ## Open questions
 
-- Is the race fix reliable over many boots, and after suspend and resume?
+- Are the two timing fixes (0002, 0004) reliable over many boots?
+- Does audio survive suspend and resume?
 - Do headphones, the headset mic and the internal mics all sound right?
 
 ## Upstream
 
-The lasting fix is for patches 0001-0003 (or equivalents) and a 2-amp UCM profile to
+The lasting fix is for patches 0001-0004 (or equivalents) and a 2-amp UCM profile to
 go into Ubuntu's packages, and for HP or Cirrus Logic to publish the tuning in
 linux-firmware. None of this had been submitted as of 2026-12-19.
