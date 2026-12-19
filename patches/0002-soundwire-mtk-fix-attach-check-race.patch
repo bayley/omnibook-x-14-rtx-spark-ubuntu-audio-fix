@@ -1,0 +1,35 @@
+--- a/drivers/soundwire/mediatek/mtk-sdw-core.c
++++ b/drivers/soundwire/mediatek/mtk-sdw-core.c
+@@ -1044,6 +1044,23 @@
+ 	bool any_declared = false;
+ 
+ 	/*
++	 * Leave a working link alone. Quiescing below cancels the status work
++	 * and, with interrupt_enabled cleared, keeps a running one from
++	 * queueing its Dev0 re-poll. If that lands while a peripheral is
++	 * re-enumerating after a soft reset (cs35l56 does this in its probe),
++	 * the peripheral stays UNATTACHED forever. Seeing one attached here is
++	 * conclusive; only the opposite needs the quiesced re-check below.
++	 */
++	mutex_lock(&core->bus.bus_lock);
++	list_for_each_entry(slave, &core->bus.slaves, node) {
++		if (slave->status != SDW_SLAVE_UNATTACHED) {
++			mutex_unlock(&core->bus.bus_lock);
++			return;
++		}
++	}
++	mutex_unlock(&core->bus.bus_lock);
++
++	/*
+ 	 * One reset sequence at a time per link: the debugfs knob and system
+ 	 * sleep run the same quiesce -> reset -> restore choreography, and
+ 	 * neither side may re-enable interrupt processing halfway through
+@@ -1071,6 +1088,8 @@
+ 		if (slave->status != SDW_SLAVE_UNATTACHED) {
+ 			mutex_unlock(&core->bus.bus_lock);
+ 			mtk_sdw_enable_irq(core, true);
++			/* pick up any Dev0 re-poll the quiesce dropped */
++			schedule_delayed_work(&core->status_work, 0);
+ 			goto out;
+ 		}
+ 	}

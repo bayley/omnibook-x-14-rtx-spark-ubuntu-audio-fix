@@ -1,0 +1,42 @@
+--- a/drivers/soundwire/mediatek/mtk-sdw-mach.c
++++ b/drivers/soundwire/mediatek/mtk-sdw-mach.c
+@@ -224,6 +224,26 @@
+ };
+ 
+ /*
++ * Config 1b: SDW0 = 2x CS35L56 (amps, aggregated), SDW1 = CS42L43 (jack
++ * codec). Topology: uids 0x30/0x31 on link0, 0x30 on link1, as found on the
++ * HP OmniBook X 14-ks0xxx (board 8F22). Subset of the four-amp entry, so it
++ * must follow that entry in the machine table.
++ */
++static const struct snd_soc_acpi_link_adr mtk_sdw_cs35l56x2_l0_cs42l43_l1[] = {
++	{
++		.mask = BIT(0),
++		.num_adr = 2,	/* AMP1 and AMP2 only */
++		.adr_d = cs35l56x4_l0_adr,
++	},
++	{
++		.mask = BIT(1),
++		.num_adr = ARRAY_SIZE(cs42l43_l1_adr),
++		.adr_d = cs42l43_l1_adr,
++	},
++	{}
++};
++
++/*
+  * Config 2: SDW0 = 2x RT1321 (amps, aggregated), SDW1 = RT713 (jack codec).
+  * Topology: uids 0x30/0x31 on link0, 0x30
+  * on link1. RT1321/RT713 are handled by the rt1320-sdw/rt712-sdca drivers;
+@@ -402,6 +422,12 @@
+ 		.links     = mtk_sdw_cs35l56_l0_cs42l43_l1,
+ 		.drv_name  = "mtk_sdw_mc",
+ 	},
++	/* two-amp subset: must follow the four-amp entry (first-fit match) */
++	{
++		.link_mask = BIT(0) | BIT(1),
++		.links     = mtk_sdw_cs35l56x2_l0_cs42l43_l1,
++		.drv_name  = "mtk_sdw_mc",
++	},
+ 	/*
+ 	 * The four-amp single-link entry must precede the two-amp one:
+ 	 * matching is first-fit and tolerates extra enumerated peripherals,

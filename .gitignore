@@ -1,0 +1,9 @@
+# Built locally by build.sh
+*.ko
+files/built-for
+# HP / Cirrus Logic property: extract it yourself, never commit it
+files/tuning/
+*.wmfw
+*.bin
+*.img
+*.exe

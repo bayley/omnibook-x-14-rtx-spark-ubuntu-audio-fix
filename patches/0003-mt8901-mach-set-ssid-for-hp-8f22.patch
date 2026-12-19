@@ -1,0 +1,24 @@
+--- a/sound/soc/mediatek/mt8901/mt8901-acp-sdw-legacy-mach.c
++++ b/sound/soc/mediatek/mt8901/mt8901-acp-sdw-legacy-mach.c
+@@ -8,6 +8,7 @@
+  */
+ 
+ #include <linux/device.h>
++#include <linux/dmi.h>
+ #include <linux/module.h>
+ #include <linux/property.h>
+ #include <sound/soc.h>
+@@ -575,6 +576,13 @@
+ 
+ 	snd_soc_card_set_drvdata(card, ctx);
+ 
++	/*
++	 * There is no PCI audio device to take a subsystem ID from, so provide
++	 * it here: cs35l56 uses it to select the board's per-amp tuning files.
++	 */
++	if (dmi_match(DMI_BOARD_VENDOR, "HP") && dmi_match(DMI_BOARD_NAME, "8F22"))
++		snd_soc_card_set_pci_ssid(card, 0x103c, 0x8f22);
++
+ 	if (quirk_override != -1) {
+ 		dev_info(card->dev, "Overriding quirk 0x%lx => 0x%x\n",
+ 			 soc_sdw_quirk, quirk_override);
