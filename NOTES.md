@@ -46,10 +46,11 @@ re-poll is dropped and it stays detached.
 | 2 | 0001 | ~5.04 s | 7.66-7.68 s | works |
 | 3 | 0001 | ~5.03 s | 5.00-5.05 s | **amp lost** |
 | 4 | 0001 + 0002 | ~5.10 s | 5.06-5.08 s | works |
+| 5 | 0001 + 0002 | ~5.07 s | 4.81-4.84 s | works, with tuning |
 
 `patches/0002` returns early if a device is already attached, and re-queues the status
 work on the other path that could drop it. The cause is inferred from the code and
-these timings. It has not been reproduced on demand, and one good boot is not proof.
+these timings. It has not been reproduced on demand, and two good boots are not proof.
 
 This is a bug in the stock driver, so other MT8901 laptops with these amps may hit it.
 
@@ -81,11 +82,19 @@ cs35l56-b0-dsp1-misc-103c8f22-spkid0-l0u0.bin    (right)
 cs35l56-b0-dsp1-misc-103c8f22-spkid0-l0u1.bin    (left)
 ```
 
-Our first attempt left out `-spkid0` and did not load.
+Our first attempt left out `-spkid0` and did not load. With the names above, both amps
+log firmware v3.13.5, their own `.bin` file and `Calibration applied`:
+
+| Amp | Tuning file | Logged tuning ID |
+|---|---|---|
+| uid 0 (right) | `-l0u0.bin` | PID 0x103135, SID 0x24100a, TID 0x5a0618 |
+| uid 1 (left) | `-l0u1.bin` | PID 0x103135, SID 0x24110a, TID 0x5a0618 |
+
+The IDs match the channel versions embedded in HP's files (`103135.24100A.5A0618` for R,
+`103135.24110A.5A0618` for L).
 
 ## Open questions
 
-- Does the tuning load and apply the factory calibration with the corrected names?
 - Is the race fix reliable over many boots, and after suspend and resume?
 - Do headphones, the headset mic and the internal mics all sound right?
 

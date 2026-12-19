@@ -12,9 +12,9 @@ Gets the internal speakers, headphone jack and microphones detected on the
 
 | Part | Status |
 |---|---|
-| Sound card, speakers, headphones and mic appear | Works on the test laptop. Audio quality has not been formally tested |
-| Amp sometimes lost at boot (timing bug) | Fix installed. One good boot so far, so more testing is needed |
-| Real speaker tuning from HP's driver | **Not confirmed yet.** The first attempt used the wrong file name. The corrected script has not been tested on hardware |
+| Sound card, speakers, headphones and mic appear | Works on the test laptop. Speakers confirmed by ear. Headphones and mics are detected but not yet reported as tested |
+| Amp sometimes lost at boot (timing bug) | Fix installed. Two good boots so far, so more testing is needed |
+| Real speaker tuning from HP's driver | Works on the test laptop. Both amps load the tuning and apply the factory calibration |
 
 Without the tuning, the amps run in a protective mode: quiet, and a mono mix.
 
